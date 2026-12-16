@@ -80,7 +80,7 @@ export function Header() {
       {open && (
         <nav id="mobile-nav" aria-label="Mobile" className="border-t-2 border-ink bg-paper px-4 pb-4 md:hidden">
           <ul className="flex flex-col py-2">
-            {[...links, { href: "/report/status", label: t.nav.track }].map((l) => (
+            {[...links, { href: "/good-deed", label: t.nav.good }, { href: "/game", label: t.nav.game }, { href: "/report/status", label: t.nav.track }].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} onClick={() => setOpen(false)} className="flex h-12 items-center border-b border-line text-base font-semibold">
                   {l.label}

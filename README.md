@@ -57,7 +57,9 @@ Moderator dashboard: `/Lagaam/admin` — `admin@lagaam.demo` or
 
 | Route | What it does |
 |---|---|
-| `/` | Hero, number-plate search, live public stats, most-reviewed buses, recent incidents, how it works + safety reminder |
+| `/` | Rajasthan-themed homepage with original SVG illustrations (desert-dusk hero, parametric truck-art bus, horn, scooter, award). Sections: hero with three Hinglish CTAs, "Add to phone" (PWA manifest + install prompt / instructions), WebAudio horn button and plate search · **LAGAAM Bus Adda** (PF 1–7 platform board: LED plate screen, published photo or bus illustration, top category nickname, reviewed count, route, escalation chip — not sent / awaiting approval / sent to RTO with follow-up countdown) · dark **road report card** (total reports, buses, people, last 24 h, top district / reason, most reported today, complaints sent, acknowledged) · game banner · **buses & offences** grid (category × count tags, serious categories dark, Takkar Express award, "show N more") · top-10 **leaderboard** with plate filter · report CTA · **latest reviewed reports** as bus-ticket cards (involvement + prior-complaint chips) · **in the news** (accident-tracker sources) · **how priority points work** (category → weight → nickname) · **Shabaash Bus wall** of moderated good deeds · how it works + safety reminder |
+| `/game` | "Bachke Chalo!" canvas mini-game — dodge buses on a desert highway; keyboard, tap, swipe or on-screen buttons; best score in localStorage |
+| `/good-deed` | Praise a bus (good-deed form). Rate-limited, honeypot, one per bus per submitter per day; published only after moderation |
 | `/report` | 4-step mobile-first form (vehicle → violations → evidence → reporter). Plate normalisation, image/video uploads with previews, size + MIME validation, consent, hide-identity, honeypot. Returns a tracking ID; status starts as **Pending Review**. `?registration=` pre-fills. |
 | `/report/status` | Track a report by ID (`LGM-XXXX-XXXX`) |
 | `/buses` | Registry of buses with ≥1 reviewed report. Search, district / violation / bus type / date filters, sort, pagination, empty states, loading skeletons |
@@ -65,7 +67,7 @@ Moderator dashboard: `/Lagaam/admin` — `admin@lagaam.demo` or
 | `/incidents` | Accident & unsafe-driving tracker: 24h / 7d / 30d / all, district filter, grouped sources, verification status, casualties only when tied to a source |
 | `/statistics` | Recharts: reports over time, by district, by category, bus type, reviewed vs pending, accident trend; date-range + district filters; data-table view for every chart |
 | `/about`, `/privacy` | Bilingual content; public correction / removal / privacy request form |
-| `/admin` | Protected dashboard: pending / reviewed / rejected queues, evidence viewer, duplicate detection & merge, approve / reject / request evidence, bus management, accident records, correction requests, escalation candidates, complaint drafting (copy / download), platform statistics, audit log |
+| `/admin` | Protected dashboard: pending / reviewed / rejected queues, evidence viewer, duplicate detection & merge, approve / reject / request evidence, bus management, accident records, correction requests, escalation candidates, complaint drafting (copy / download), good-deed moderation (edit public text, approve / reject), platform statistics, audit log |
 
 Hindi / English switch in the header (cookie-based, whole UI). Dates render in
 `Asia/Kolkata`.

@@ -3,6 +3,7 @@ import { BUS_TYPES } from "./config/bus-types";
 import { DISTRICT_CODES } from "./config/districts";
 import { VIOLATION_CODES } from "./config/violations";
 import { UPLOAD_LIMITS } from "./config/site";
+import { GOOD_DEEDS } from "./types";
 import { isValidRegistration, normalizeRegistration } from "./registration";
 
 /** Strip control chars and collapse whitespace; React escapes output, this keeps stored text clean. */
@@ -48,6 +49,8 @@ export const violationStepSchema = z.object({
   incident_time: z.string().regex(/^\d{2}:\d{2}$/, "invalid_time"),
   description: text(20, 2000),
   first_hand: z.boolean().refine((v) => v === true, { message: "first_hand_required" }),
+  involvement: z.enum(["witness", "affected"]).default("witness"),
+  complaint_filed: z.enum(["police", "rto", "settled", "none", "unknown"]).default("unknown"),
 });
 
 export const reporterStepSchema = z.object({
@@ -134,4 +137,17 @@ export const accidentInputSchema = z.object({
 export const loginSchema = z.object({
   email: z.email(),
   password: z.string().min(6).max(200),
+});
+
+export const goodDeedSchema = z.object({
+  registration: registrationSchema,
+  operator: optionalText(120),
+  district: z.enum(DISTRICT_CODES),
+  location: text(3, 200),
+  deeds: z.array(z.enum(GOOD_DEEDS)).min(1, "select_deed"),
+  note: text(10, 600),
+  reporter_name: text(2, 80),
+  reporter_contact: contactSchema,
+  consent: z.boolean().refine((v) => v === true, { message: "consent_required" }),
+  website: z.string().max(0).optional().or(z.literal("")),
 });

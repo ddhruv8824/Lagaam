@@ -354,6 +354,23 @@ export async function resolveCorrection(db: Db, actor: Session | null, id: strin
   await audit(db, actor, "resolve_correction", "correction", id, `${status}: ${note}`);
 }
 
+/* ---------- Good deeds ---------- */
+
+export async function moderateGoodDeed(db: Db, actor: Session | null, id: string, status: "approved" | "rejected", note?: string) {
+  assertRole(actor, "moderator");
+  const row = await db.get("good_deeds", id);
+  if (!row) throw new ServiceError(404, "not_found");
+  const patch: { status: "approved" | "rejected"; note?: string } = { status };
+  // Moderators may edit the public text (e.g. to strip personal details) before approving.
+  const edited = note?.trim();
+  if (edited) {
+    if (edited.length < 10 || edited.length > 600) throw new ServiceError(400, "note_length");
+    patch.note = edited;
+  }
+  await db.update("good_deeds", id, patch);
+  await audit(db, actor, "moderate_good_deed", "good_deed", id, status);
+}
+
 /* ---------- Overview ---------- */
 
 export async function adminOverview(db: Db, actor: Session | null) {

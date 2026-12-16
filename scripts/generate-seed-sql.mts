@@ -38,5 +38,7 @@ sql += s.accidents
   .map((a) => `update public.accidents set casualties_source_id = ${q(a.casualties_source_id)} where id = ${q(a.id)};`)
   .join("\n") + "\n";
 sql += insert("correction_requests", s.correction_requests as never);
+sql += insert("good_deeds", s.good_deeds as never);
+// authority_complaints are not seeded in SQL: they reference real staff users.
 writeFileSync(new URL("../supabase/seed.sql", import.meta.url), sql);
 console.log("wrote supabase/seed.sql");

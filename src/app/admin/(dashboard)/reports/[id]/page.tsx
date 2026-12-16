@@ -1,3 +1,4 @@
+import { COMPLAINT_FILED, INVOLVEMENT } from "@/lib/config/labels";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBackend } from "@/lib/data";
@@ -50,6 +51,7 @@ export default async function ReportDetail({ params, searchParams }: PageProps<"
             <p className="mt-1 whitespace-pre-wrap text-sm">{r.description}</p>
             <div className="mt-4 rounded-md bg-neutral-100 p-3 text-xs">
               <p><strong>Reporter (private):</strong> {r.reporter_name} · {r.reporter_contact} · {r.hide_identity ? "identity hidden publicly" : "first name may be shown"}</p>
+              <p className="mt-1">Involvement: {INVOLVEMENT[r.involvement]?.en ?? r.involvement} · Prior complaint: {COMPLAINT_FILED[r.complaint_filed]?.en ?? r.complaint_filed}</p>
               <p className="mt-1">First-hand: {r.first_hand ? "yes" : "no"} · Consent: {r.consent ? "yes" : "no"} · Submitter hash: <code>{r.submitter_hash.slice(0, 10)}…</code></p>
             </div>
             <p className="mt-3 text-xs text-muted">Bus priority score (reviewed, de-duplicated): {d.busScore} · independent reviewed incidents: {d.busReviewed}</p>

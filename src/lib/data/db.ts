@@ -5,6 +5,7 @@ import type {
   Bus,
   CorrectionRequest,
   Evidence,
+  GoodDeed,
   ModerationLog,
   Report,
   ReportViolation,
@@ -25,6 +26,7 @@ export interface Tables {
   authority_complaints: AuthorityComplaint;
   correction_requests: CorrectionRequest;
   moderation_logs: ModerationLog;
+  good_deeds: GoodDeed;
 }
 
 export type TableName = keyof Tables;

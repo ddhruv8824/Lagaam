@@ -35,6 +35,9 @@ export interface Bus {
   updated_at: Timestamp;
 }
 
+export type Involvement = "witness" | "affected";
+export type ComplaintFiled = "police" | "rto" | "settled" | "none" | "unknown";
+
 export type ReportStatus = "pending" | "needs_evidence" | "approved" | "rejected" | "duplicate";
 
 export interface Report {
@@ -49,6 +52,10 @@ export interface Report {
   incident_at: Timestamp;
   description: string;
   first_hand: boolean;
+  /** Did the reporter watch it happen, or were they directly affected? */
+  involvement: Involvement;
+  /** Whether the reporter already complained elsewhere. */
+  complaint_filed: ComplaintFiled;
   status: ReportStatus;
   /** Report this one was merged into when status = duplicate. */
   duplicate_of: string | null;
@@ -177,6 +184,7 @@ export type ModerationAction =
   | "resolve_correction"
   | "draft_complaint"
   | "approve_complaint"
+  | "moderate_good_deed"
   | "login";
 
 export interface ModerationLog {
@@ -201,6 +209,8 @@ export interface PublicReport {
   summary: string;
   status: ReportStatus;
   reporter_label: string;
+  involvement: Involvement;
+  complaint_filed: ComplaintFiled;
   is_demo: boolean;
   evidence: { id: string; kind: EvidenceKind }[];
 }
@@ -245,4 +255,35 @@ export interface TrackStatus {
   created_at: Timestamp;
   reviewed_at: Timestamp | null;
   public_note: string | null;
+}
+
+export const GOOD_DEEDS = [
+  "safe_driving",
+  "waited_for_passenger",
+  "helped_elderly",
+  "kind_to_students",
+  "stopped_properly",
+  "helped_at_accident",
+  "returned_lost_item",
+  "polite_crew",
+] as const;
+export type GoodDeedCode = (typeof GOOD_DEEDS)[number];
+
+/** A citizen's appreciation of a bus crew. Published only after moderation. */
+export interface GoodDeed {
+  id: string;
+  bus_id: string;
+  registration: string;
+  operator: string | null;
+  district: string;
+  location: string;
+  deeds: GoodDeedCode[];
+  note: string;
+  reporter_name: string;
+  /** PRIVATE */
+  reporter_contact: string;
+  submitter_hash: string;
+  status: "pending" | "approved" | "rejected";
+  is_demo: boolean;
+  created_at: Timestamp;
 }

@@ -13,6 +13,7 @@ const NAV = [
   ["/admin/buses", "Buses"],
   ["/admin/accidents", "Accidents"],
   ["/admin/corrections", "Corrections"],
+  ["/admin/good-deeds", "Good deeds"],
   ["/admin/complaints", "Escalation"],
   ["/admin/logs", "Audit log"],
 ] as const;

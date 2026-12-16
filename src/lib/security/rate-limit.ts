@@ -11,6 +11,7 @@ export const LIMITS = {
   report: { limit: 5, windowMs: 60 * 60_000 },
   upload: { limit: 10, windowMs: 60 * 60_000 },
   correction: { limit: 5, windowMs: 60 * 60_000 },
+  goodDeed: { limit: 5, windowMs: 60 * 60_000 },
   track: { limit: 30, windowMs: 60_000 },
   login: { limit: 8, windowMs: 15 * 60_000 },
 } as const;

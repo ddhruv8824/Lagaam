@@ -6,7 +6,7 @@
  * example.org placeholders. Nothing here describes a real event.
  */
 import type { TableName, Tables, ReportRow } from "./db";
-import type { Accident, AccidentSource, Bus, ReportViolation, ReportStatus } from "../types";
+import type { Accident, AccidentSource, AuthorityComplaint, Bus, GoodDeed, ReportViolation, ReportStatus } from "../types";
 import type { ViolationCode } from "../config/violations";
 import type { BusType } from "../config/bus-types";
 
@@ -19,20 +19,20 @@ function prng(seed: number) {
 }
 
 const DEMO_BUSES: { reg: string; operator: string | null; type: BusType; districts: string[] }[] = [
-  { reg: "RJ00DM0101", operator: "Demo Travels (fictional)", type: "sleeper", districts: ["JAI", "UDA"] },
-  { reg: "RJ00DM0202", operator: "Sample Roadlines (fictional)", type: "private", districts: ["JOD", "PAL"] },
-  { reg: "RJ00DM0303", operator: "RSRTC depot — demo", type: "rsrtc", districts: ["KOT", "BUN"] },
-  { reg: "RJ00DM0404", operator: null, type: "school", districts: ["AJM"] },
-  { reg: "RJ00DM0505", operator: "Example Express (fictional)", type: "sleeper", districts: ["BIK", "JAI"] },
-  { reg: "RJ00DM0606", operator: "RSRTC depot — demo", type: "rsrtc", districts: ["ALW", "BHA"] },
-  { reg: "RJ00DM0707", operator: "Placeholder Tours (fictional)", type: "private", districts: ["RAJ", "UDA"] },
+  { reg: "RJ00DM0101", operator: "Thar Demo Travels", type: "sleeper", districts: ["JAI", "UDA"] },
+  { reg: "RJ00DM0202", operator: "Marudhar Demo Roadlines", type: "private", districts: ["JOD", "PAL"] },
+  { reg: "RJ00DM0303", operator: "RSRTC Demo Depot", type: "rsrtc", districts: ["KOT", "BUN"] },
+  { reg: "RJ00DM0404", operator: "Demo Public School", type: "school", districts: ["AJM"] },
+  { reg: "RJ00DM0505", operator: "Dhora Demo Express", type: "sleeper", districts: ["BIK", "JAI"] },
+  { reg: "RJ00DM0606", operator: "RSRTC Demo Depot", type: "rsrtc", districts: ["ALW", "BHA"] },
+  { reg: "RJ00DM0707", operator: "Aravali Demo Tours", type: "private", districts: ["RAJ", "UDA"] },
   { reg: "RJ00DM0808", operator: null, type: "private", districts: ["SIK"] },
-  { reg: "RJ00DM0909", operator: "Test Coaches (fictional)", type: "sleeper", districts: ["JSL", "JOD"] },
+  { reg: "RJ00DM0909", operator: "Sonar Demo Coaches", type: "sleeper", districts: ["JSL", "JOD"] },
   { reg: "RJ00DM1010", operator: null, type: "school", districts: ["BHI"] },
-  { reg: "RJ00DM1111", operator: "RSRTC depot — demo", type: "rsrtc", districts: ["CHI", "UDA"] },
-  { reg: "RJ00DM1212", operator: "Mock Motors (fictional)", type: "private", districts: ["BMR"] },
-  { reg: "RJ00DM1313", operator: null, type: "sleeper", districts: ["DUN", "UDA"] },
-  { reg: "RJ00DM1414", operator: "Specimen Lines (fictional)", type: "private", districts: ["JAI"] },
+  { reg: "RJ00DM1111", operator: "RSRTC Demo Depot", type: "rsrtc", districts: ["CHI", "UDA"] },
+  { reg: "RJ00DM1212", operator: "Registan Demo Motors", type: "private", districts: ["BMR"] },
+  { reg: "RJ00DM1313", operator: "Mewar Demo Sleeper", type: "sleeper", districts: ["DUN", "UDA"] },
+  { reg: "RJ00DM1414", operator: "Gulabi Demo Lines", type: "private", districts: ["JAI"] },
 ];
 
 const LOCATIONS: Record<string, string[]> = {
@@ -108,9 +108,9 @@ export function buildSeed(now = Date.now()): { [K in TableName]: Tables[K][] } {
     for (let k = 0; k < count; k++) {
       n++;
       const district = pick(bus.districts);
-      const ageMs = Math.floor(rand() * 85 * DAY) + (k === 0 && bi < 3 ? 0 : DAY / 3);
+      const ageMs = k === 0 && bi < 4 ? Math.floor(rand() * 18 * 3600_000) + 3600_000 : Math.floor(rand() * 85 * DAY) + DAY / 3;
       const statusRoll = rand();
-      const status: ReportStatus = statusRoll < 0.58 ? "approved" : statusRoll < 0.82 ? "pending" : statusRoll < 0.9 ? "needs_evidence" : "rejected";
+      const status: ReportStatus = k === 0 && bi < 4 ? "approved" : statusRoll < 0.58 ? "approved" : statusRoll < 0.82 ? "pending" : statusRoll < 0.9 ? "needs_evidence" : "rejected";
       const v1 = pick(ALL_V);
       const vs = new Set<ViolationCode>([v1]);
       if (rand() < 0.45) vs.add(pick(ALL_V));
@@ -129,6 +129,8 @@ export function buildSeed(now = Date.now()): { [K in TableName]: Tables[K][] } {
         incident_at: incident,
         description: DESCRIPTIONS[v1] ?? "Sample description for demonstration.",
         first_hand: true,
+        involvement: rand() < 0.35 ? "affected" : "witness",
+        complaint_filed: pick(["none", "none", "unknown", "police", "rto", "settled"] as const),
         status,
         duplicate_of: null,
         incident_group: id,
@@ -213,6 +215,36 @@ export function buildSeed(now = Date.now()): { [K in TableName]: Tables[K][] } {
     });
   });
 
+  // DEMO escalation pipeline: one complaint approved (sent), one awaiting approval.
+  const complaints: AuthorityComplaint[] = [
+    { id: "50000000-0000-4000-8000-000000000001", bus_id: buses[0].id, district: "UDA", body: "DEMO complaint text.", report_ids: [], status: "approved", recipient_email: "dto-demo@example.org", recipient_verified: true, sharing_basis: "DEMO: reporter consent at submission.", created_by: "demo-admin", approved_by: "demo-admin", created_at: iso(12 * DAY) },
+    { id: "50000000-0000-4000-8000-000000000002", bus_id: buses[1].id, district: "JOD", body: "DEMO complaint text.", report_ids: [], status: "draft", recipient_email: null, recipient_verified: false, sharing_basis: null, created_by: "demo-admin", approved_by: null, created_at: iso(2 * DAY) },
+    { id: "50000000-0000-4000-8000-000000000003", bus_id: buses[2].id, district: "KOT", body: "DEMO complaint text.", report_ids: [], status: "approved", recipient_email: "dto-demo@example.org", recipient_verified: true, sharing_basis: "DEMO: reporter consent at submission.", created_by: "demo-admin", approved_by: "demo-admin", created_at: iso(27 * DAY) },
+  ];
+
+  const deedRows: [number, string, GoodDeed["deeds"], string, number][] = [
+    [9, "Jaisalmer bus stand (demo)", ["waited_for_passenger", "helped_elderly", "polite_crew"], "Sample: the crew waited for an elderly couple and helped them with their luggage.", 3],
+    [9, "Jodhpur–Jaisalmer road (demo)", ["safe_driving", "stopped_properly"], "Sample: calm, steady driving all the way, stopped only at proper stops.", 9],
+    [3, "Ajmer city (demo)", ["kind_to_students", "safe_driving"], "Sample: the school bus driver waits until every child is seated before moving.", 15],
+    [5, "Bikaner bypass (demo)", ["helped_at_accident"], "Sample: the bus stopped to help a two-wheeler rider after a fall and called 112.", 22],
+  ];
+  const good_deeds: GoodDeed[] = deedRows.map(([bi, location, deeds, note, days], i) => ({
+    id: `60000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
+    bus_id: buses[bi].id,
+    registration: buses[bi].registration,
+    operator: buses[bi].operator,
+    district: buses[bi].districts[0],
+    location,
+    deeds,
+    note,
+    reporter_name: `Demo Rider ${i + 1}`,
+    reporter_contact: `rider${i + 1}@example.org`,
+    submitter_hash: `demo-good-${i}`,
+    status: "approved",
+    is_demo: true,
+    created_at: iso(days * DAY),
+  }));
+
   return {
     users: [
       { id: "demo-admin", email: "admin@lagaam.demo", display_name: "Demo Admin", role: "admin", created_at: iso(200 * DAY) },
@@ -224,7 +256,7 @@ export function buildSeed(now = Date.now()): { [K in TableName]: Tables[K][] } {
     evidence: [],
     accidents,
     accident_sources,
-    authority_complaints: [],
+    authority_complaints: complaints,
     correction_requests: [
       {
         id: "40000000-0000-4000-8000-000000000001",
@@ -240,5 +272,6 @@ export function buildSeed(now = Date.now()): { [K in TableName]: Tables[K][] } {
       },
     ],
     moderation_logs: [],
+    good_deeds,
   };
 }

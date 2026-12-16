@@ -9,7 +9,7 @@ import { rateLimit } from "@/lib/security/rate-limit";
 import { clientIp } from "@/lib/security/request";
 import { ServiceError, audit } from "@/lib/services/common";
 import {
-  approveComplaint, deleteAccident, draftComplaint, moderateReport, resolveCorrection, setEvidencePublication, updateBus, upsertAccident,
+  approveComplaint, deleteAccident, draftComplaint, moderateGoodDeed, moderateReport, resolveCorrection, setEvidencePublication, updateBus, upsertAccident,
 } from "@/lib/services/admin";
 
 const s = (fd: FormData, k: string) => {
@@ -164,4 +164,15 @@ export async function approveComplaintAction(fd: FormData) {
     fail(`/admin/complaints?open=${s(fd, "id")}`, e);
   }
   redirect(`/admin/complaints?open=${s(fd, "id")}&ok=1`);
+}
+
+export async function goodDeedAction(fd: FormData) {
+  try {
+    const { db } = await getBackend();
+    await moderateGoodDeed(db, await getSession(), s(fd, "id"), s(fd, "status") === "approved" ? "approved" : "rejected", s(fd, "note"));
+  } catch (e) {
+    fail("/admin/good-deeds", e);
+  }
+  revalidatePath("/");
+  redirect("/admin/good-deeds?ok=1");
 }

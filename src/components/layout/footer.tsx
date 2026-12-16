@@ -19,6 +19,8 @@ export function Footer({ t, locale }: { t: Dictionary; locale: "en" | "hi" }) {
           <li><Link className="hover:text-signal" href="/buses">{t.nav.registry}</Link></li>
           <li><Link className="hover:text-signal" href="/incidents">{t.nav.accidents}</Link></li>
           <li><Link className="hover:text-signal" href="/statistics">{t.nav.statistics}</Link></li>
+          <li><Link className="hover:text-signal" href="/good-deed">{t.nav.good}</Link></li>
+          <li><Link className="hover:text-signal" href="/game">{t.nav.game}</Link></li>
         </ul>
         <ul className="space-y-2 text-sm">
           <li><Link className="hover:text-signal" href="/about">{t.nav.about}</Link></li>

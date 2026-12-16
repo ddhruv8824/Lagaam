@@ -5,7 +5,7 @@ import { Search } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { normalizeRegistration } from "@/lib/registration";
 
-export function PlateSearch() {
+export function PlateSearch({ dark = false }: { dark?: boolean }) {
   const { t } = useI18n();
   const router = useRouter();
   const [value, setValue] = useState("");
@@ -19,7 +19,7 @@ export function PlateSearch() {
       }}
       className="w-full max-w-xl"
     >
-      <label htmlFor="plate-search" className="mb-2 block text-sm font-semibold">{t.home.plateLabel}</label>
+      <label htmlFor="plate-search" className={dark ? "mb-2 block text-sm font-semibold text-white" : "mb-2 block text-sm font-semibold"}>{t.home.plateLabel}</label>
       <div className="flex items-stretch overflow-hidden rounded-xl border-[3px] border-ink bg-white">
         <span aria-hidden className="flex w-12 flex-col items-center justify-center bg-blue-800 text-[10px] font-bold text-white">IND</span>
         <input

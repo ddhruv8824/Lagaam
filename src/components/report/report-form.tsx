@@ -12,6 +12,7 @@ import { BUS_TYPES, busTypeName } from "@/lib/config/bus-types";
 import { UPLOAD_LIMITS } from "@/lib/config/site";
 import { formatRegistration, normalizeRegistration } from "@/lib/registration";
 import { istDateKey } from "@/lib/time";
+import { COMPLAINT_FILED, INVOLVEMENT } from "@/lib/config/labels";
 import { withBase, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, Notice } from "@/components/ui/card";
@@ -51,6 +52,8 @@ export function ReportForm({ initialRegistration = "", demoMode }: { initialRegi
       incident_time: new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(now),
       description: "",
       first_hand: false,
+      involvement: "witness",
+      complaint_filed: "unknown",
       reporter_name: "",
       reporter_contact: "",
       consent: false,
@@ -284,6 +287,25 @@ export function ReportForm({ initialRegistration = "", demoMode }: { initialRegi
               <Textarea id="description" maxLength={2000} aria-invalid={!!errors.description} aria-describedby="desc-hint" {...register("description")} />
               <FieldHint id="desc-hint">{t.report.descriptionHint}</FieldHint>
               <FieldError>{msg(errors.description)}</FieldError>
+            </div>
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold">{t.report.involvement}</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {(["witness", "affected"] as const).map((v) => (
+                  <label key={v} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 border-line bg-card p-3 text-sm has-[:checked]:border-ink has-[:checked]:bg-signal/20">
+                    <input type="radio" value={v} className="size-5 accent-ink" {...register("involvement")} />
+                    {INVOLVEMENT[v][locale]}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div>
+              <Label htmlFor="complaint_filed">{t.report.complaintFiled}</Label>
+              <Select id="complaint_filed" {...register("complaint_filed")}>
+                {(["unknown", "none", "police", "rto", "settled"] as const).map((v) => (
+                  <option key={v} value={v}>{COMPLAINT_FILED[v][locale]}</option>
+                ))}
+              </Select>
             </div>
             <div>
               <CheckRow {...register("first_hand")}>{t.report.firstHand}</CheckRow>

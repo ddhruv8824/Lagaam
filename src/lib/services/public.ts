@@ -22,6 +22,8 @@ function toPublicReport(r: Report, evidence: { id: string; kind: "image" | "vide
     summary: r.public_summary ?? "",
     status: r.status,
     reporter_label: r.hide_identity ? "" : r.reporter_name.split(" ")[0],
+    involvement: r.involvement,
+    complaint_filed: r.complaint_filed,
     is_demo: r.is_demo,
     evidence: evidence.filter((e) => e.report_id === r.id && e.is_public).map((e) => ({ id: e.id, kind: e.kind })),
   };

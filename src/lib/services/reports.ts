@@ -1,7 +1,7 @@
 import type { Db, ObjectStorage } from "../data/db";
-import type { Bus, CorrectionRequest, Evidence, TrackStatus } from "../types";
+import type { Bus, CorrectionRequest, Evidence, GoodDeed, TrackStatus } from "../types";
 import { SITE } from "../config/site";
-import { correctionSchema, reportSubmissionSchema, uploadRequestSchema } from "../validation";
+import { correctionSchema, goodDeedSchema, reportSubmissionSchema, uploadRequestSchema } from "../validation";
 import { kindForMime, maxBytesFor, mimeCompatible, sniffMime } from "../security/file-type";
 import { generateTrackingId } from "../utils";
 import { istToIso } from "../time";
@@ -116,6 +116,8 @@ export async function submitReport(db: Db, storage: ObjectStorage, input: unknow
       incident_at: incidentAt,
       description: v.description,
       first_hand: true,
+      involvement: v.involvement,
+      complaint_filed: v.complaint_filed,
       status: "pending",
       duplicate_of: null,
       incident_group: sameIncident?.incident_group ?? id,
@@ -184,4 +186,54 @@ export async function createCorrection(db: Db, input: unknown) {
   };
   await db.insert("correction_requests", [row]);
   return { id: row.id };
+}
+
+/* ---------- Good deeds ---------- */
+
+export async function submitGoodDeed(db: Db, input: unknown, submitter: string) {
+  const parsed = goodDeedSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new ServiceError(400, "validation_failed", parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
+  }
+  const v = parsed.data;
+  if (v.website) throw new ServiceError(400, "spam_detected");
+  const now = new Date().toISOString();
+  const recent = await db.select("good_deeds", { registration: v.registration, submitter_hash: submitter });
+  if (recent.some((r) => Date.now() - new Date(r.created_at).getTime() < 24 * 3600_000)) {
+    throw new ServiceError(409, "duplicate_submission", "You have already shared a good deed for this bus today.");
+  }
+  let [bus] = await db.select("buses", { registration: v.registration });
+  if (!bus) {
+    bus = {
+      id: crypto.randomUUID(),
+      registration: v.registration,
+      operator: v.operator || null,
+      bus_type: "other",
+      districts: [v.district],
+      is_demo: isDemoRegistration(v.registration),
+      official_ack_status: "none",
+      official_ack_note: null,
+      created_at: now,
+      updated_at: now,
+    } satisfies Bus;
+    await db.insert("buses", [bus]);
+  }
+  const row: GoodDeed = {
+    id: crypto.randomUUID(),
+    bus_id: bus.id,
+    registration: v.registration,
+    operator: v.operator || bus.operator,
+    district: v.district,
+    location: v.location,
+    deeds: [...new Set(v.deeds)],
+    note: v.note,
+    reporter_name: v.reporter_name,
+    reporter_contact: v.reporter_contact,
+    submitter_hash: submitter,
+    status: "pending",
+    is_demo: false,
+    created_at: now,
+  };
+  await db.insert("good_deeds", [row]);
+  return { id: row.id, status: "pending" as const };
 }

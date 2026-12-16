@@ -1,29 +1,20 @@
 import Link from "next/link";
-import { ArrowRight, Camera, Eye, ShieldAlert, Smartphone } from "lucide-react";
+import { ArrowRight, Camera, Eye, Lightbulb, ShieldAlert, Smartphone } from "lucide-react";
 import { getBackend } from "@/lib/data";
 import { getDictionary } from "@/lib/i18n/server";
-import { getPublicStats, listAccidents, listBusSummaries } from "@/lib/services/public";
-import { Button } from "@/components/ui/button";
-import { Card, Notice } from "@/components/ui/card";
-import { BusCard } from "@/components/buses/bus-card";
-import { IncidentCard } from "@/components/incidents/incident-card";
+import { getHomeData } from "@/lib/services/home";
+import { BusArt } from "@/components/art/bus-art";
+import { DesertDusk } from "@/components/art/scenes";
 import { PlateSearch } from "@/components/home/plate-search";
+import { ChunkyLink } from "@/components/home/chunky";
+import { HornButton, InstallButton } from "@/components/home/hero-widgets";
+import { Leaderboard } from "@/components/home/leaderboard";
+import { BusAdda, GameBanner, GoodWall, LatestTickets, News, Offences, Points, ReportCard, ReportCta } from "@/components/home/sections";
 
 export default async function HomePage() {
   const { t, locale } = await getDictionary();
   const { db } = await getBackend();
-  const [stats, frequent, incidents] = await Promise.all([
-    getPublicStats(db),
-    listBusSummaries(db, { sort: "reviewed", pageSize: 6 }),
-    listAccidents(db, { limit: 3 }),
-  ]);
-
-  const statCards = [
-    { label: t.home.statTotal, value: stats.totalReports },
-    { label: t.home.statReviewed, value: stats.reviewedReports },
-    { label: t.home.statBuses, value: stats.uniqueBuses },
-    { label: t.home.statAccidents, value: stats.accidents24h },
-  ];
+  const data = await getHomeData(db);
 
   const steps = [
     { icon: Eye, title: t.home.step1, body: t.home.step1d },
@@ -33,86 +24,63 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="border-b-2 border-ink">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:pt-16">
-          <p className="inline-flex items-center gap-2 rounded-md bg-ink px-3 py-1 font-display text-sm font-bold text-signal">
-            {locale === "hi" ? "बेलगाम ड्राइविंग पर लगाम।" : "Belagaam driving par lagaam."}
-          </p>
-          <h1 className="mt-5 max-w-4xl text-[2.6rem] font-bold leading-[1.02] sm:text-6xl lg:text-7xl">
-            {t.home.heroTitle}
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg text-neutral-700 sm:text-xl">{t.home.heroSub}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <Link href="/report">{t.home.ctaReport}<ArrowRight /></Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/buses">{t.home.ctaSearch}</Link>
-            </Button>
+      {/* Hero — original desert-dusk illustration */}
+      <section className="relative isolate overflow-hidden border-b-[3px] border-ink bg-[#1E1B4B] text-white">
+        <DesertDusk className="absolute inset-0 -z-10 h-full w-full" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1E1B4B]/90 via-[#1E1B4B]/55 to-transparent" />
+        <div className="mx-auto grid max-w-6xl items-end gap-6 px-4 pb-12 pt-10 sm:pt-14 lg:grid-cols-[1.25fr_1fr]">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">{t.home.kicker}</p>
+            <p className="mt-3 inline-flex rounded-md border-2 border-ink bg-signal px-3 py-1 font-display text-sm font-bold text-ink shadow-[3px_3px_0_#141414]">
+              {locale === "hi" ? "बेलगाम ड्राइविंग पर लगाम।" : "Belagaam driving par lagaam."}
+            </p>
+            <h1 className="mt-5 text-[2.5rem] font-bold leading-[1.02] [text-shadow:0_3px_0_#141414] sm:text-6xl lg:text-[4.2rem]">{t.home.heroTitle}</h1>
+            <p className="mt-4 max-w-xl text-lg text-amber-50 sm:text-xl">{t.home.heroSub}</p>
+            <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
+              <ChunkyLink href="/report" tone="red">{t.home.ctaComplain} <ArrowRight className="size-5" aria-hidden /></ChunkyLink>
+              <ChunkyLink href="/buses?sort=reviewed" tone="yellow">{t.home.ctaTop}</ChunkyLink>
+              <ChunkyLink href="/good-deed" tone="green">{t.home.ctaGood}</ChunkyLink>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <InstallButton />
+              <HornButton />
+            </div>
           </div>
-          <div className="mt-10">
-            <PlateSearch />
+          <div className="relative mx-auto w-56 sm:w-72 lg:w-full lg:max-w-sm">
+            <BusArt registration="RJ00LGM0001" busType="private" led="LAGAAM · लगाम" lightsOn className="w-full drop-shadow-[0_18px_20px_rgba(0,0,0,0.55)]" title="Illustrated Rajasthan bus (demo plate)" />
           </div>
+        </div>
+        <div className="relative mx-auto max-w-6xl px-4 pb-10">
+          <PlateSearch dark />
         </div>
         <div className="hazard h-3" aria-hidden />
       </section>
 
-      {/* Stats */}
-      <section aria-labelledby="stats-h" className="mx-auto max-w-6xl px-4 py-12">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 id="stats-h" className="text-2xl font-bold sm:text-3xl">{t.home.statsTitle}</h2>
-          {stats.hasDemoData && <p className="text-sm font-medium text-muted">{t.common.demoBanner}</p>}
-        </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {statCards.map((s, i) => (
-            <Card key={s.label} className={i === 0 ? "border-ink bg-signal p-5" : "p-5"}>
-              <p className="font-display text-4xl font-bold sm:text-5xl">{s.value.toLocaleString(locale === "hi" ? "hi-IN" : "en-IN")}</p>
-              <p className="mt-2 text-sm font-medium leading-snug">{s.label}</p>
-            </Card>
-          ))}
-        </div>
-      </section>
+      <BusAdda data={data} t={t} locale={locale} />
+      <ReportCard data={data} t={t} locale={locale} />
+      <GameBanner t={t} locale={locale} />
+      <Offences data={data} t={t} locale={locale} />
 
-      {/* Frequently reported */}
-      <section aria-labelledby="freq-h" className="mx-auto max-w-6xl px-4 py-8">
+      <section aria-labelledby="lb-h" className="mx-auto max-w-6xl px-4 py-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="freq-h" className="text-2xl font-bold sm:text-3xl">{t.home.frequentTitle}</h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted">{t.home.frequentSub}</p>
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-danger">Top 10</p>
+            <h2 id="lb-h" className="mt-1 text-3xl font-bold sm:text-4xl">{t.home.leaderTitle}</h2>
+            <p className="mt-2 text-sm text-neutral-600 sm:text-base">{t.home.leaderSub}</p>
           </div>
-          <Link href="/buses?sort=reviewed" className="inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">
-            {t.home.viewRegistry} <ArrowRight className="size-4" />
-          </Link>
         </div>
-        <Notice className="mt-4">{t.common.allegation}</Notice>
-        {frequent.items.length ? (
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {frequent.items.map((b) => <BusCard key={b.id} bus={b} t={t} locale={locale} />)}
-          </div>
-        ) : (
-          <Card className="mt-5 p-8 text-center text-muted">{t.buses.empty}</Card>
-        )}
+        <div className="mt-6">
+          <Leaderboard rows={data.leaderboard} />
+        </div>
       </section>
 
-      {/* Incidents */}
-      <section aria-labelledby="inc-h" className="mx-auto max-w-6xl px-4 py-12">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="inc-h" className="text-2xl font-bold sm:text-3xl">{t.home.incidentsTitle}</h2>
-          <Link href="/incidents" className="inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">
-            {t.home.viewIncidents} <ArrowRight className="size-4" />
-          </Link>
-        </div>
-        {incidents.length ? (
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {incidents.map((a) => <IncidentCard key={a.id} a={a} t={t} locale={locale} />)}
-          </div>
-        ) : (
-          <Card className="mt-5 p-8 text-center text-muted">{t.incidents.empty}</Card>
-        )}
-      </section>
+      <ReportCta t={t} locale={locale} />
+      <LatestTickets data={data} t={t} locale={locale} />
+      <News data={data} t={t} locale={locale} />
+      <Points t={t} locale={locale} />
+      <GoodWall data={data} t={t} locale={locale} />
 
-      {/* How it works */}
+      {/* How it works + safety */}
       <section aria-labelledby="how-h" className="bg-ink py-14 text-white">
         <div className="mx-auto max-w-6xl px-4">
           <h2 id="how-h" className="text-3xl font-bold sm:text-4xl">{t.home.howTitle}</h2>
@@ -131,6 +99,14 @@ export default async function HomePage() {
           <div className="mt-8 flex items-start gap-4 rounded-[var(--radius-card)] border-2 border-signal bg-signal p-5 text-ink">
             <Smartphone className="mt-0.5 size-7 shrink-0" aria-hidden />
             <p className="text-base font-semibold sm:text-lg">{t.home.safety} <span className="font-bold">{t.home.emergency}</span></p>
+          </div>
+          <div className="mt-8 flex flex-col gap-4 rounded-[var(--radius-card)] border-2 border-dashed border-neutral-600 p-5 sm:flex-row sm:items-center">
+            <Lightbulb className="size-8 shrink-0 text-signal" aria-hidden />
+            <div className="flex-1">
+              <h3 className="text-lg font-bold">{t.home.ideasTitle}</h3>
+              <p className="text-sm text-neutral-300">{t.home.ideasSub}</p>
+            </div>
+            <Link href="/privacy#corrections" className="font-bold text-signal underline underline-offset-4">{t.home.ideasCta}</Link>
           </div>
         </div>
       </section>
