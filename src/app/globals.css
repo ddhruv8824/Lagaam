@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #141414;
+  --color-signal: #facc15;
+  --color-signal-dark: #eab308;
+  --color-paper: #faf9f6;
+  --color-card: #ffffff;
+  --color-danger: #dc2626;
+  --color-go: #16a34a;
+  --color-muted: #737373;
+  --color-line: #e5e5e5;
+
+  --font-sans: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-hindi: var(--font-devanagari), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --radius-card: 0.875rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  html[lang="hi"] body {
+    font-family: var(--font-hindi);
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  html[lang="hi"] h1, html[lang="hi"] h2, html[lang="hi"] h3 {
+    font-family: var(--font-hindi);
+    letter-spacing: 0;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--color-signal);
+  }
+  input[type="checkbox"] {
+    accent-color: var(--color-ink);
+  }
+}
+
+/* Hazard stripe — used sparingly as a traffic motif */
+.hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-signal) 0 14px,
+    var(--color-ink) 14px 28px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
