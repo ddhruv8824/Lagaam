@@ -1,0 +1,22 @@
+# Render Blueprint: deploys LAGAAM as a Node web service in demo mode.
+# Add the Supabase variables in the Render dashboard to switch to live mode.
+services:
+  - type: web
+    name: lagaam
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /Lagaam
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: BASE_PATH
+        value: /Lagaam
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://ddhruvvv.tech
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false
