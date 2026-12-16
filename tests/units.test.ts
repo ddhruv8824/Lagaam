@@ -43,3 +43,16 @@ describe("seed data", () => {
     expect(s.accident_sources.every((x) => x.url.startsWith("https://example.org/"))).toBe(true);
   });
 });
+
+describe("sameOrigin with a trusted portfolio domain", () => {
+  it("accepts the site URL host and rejects others", async () => {
+    const { sameOrigin } = await import("@/lib/security/request");
+    const prev = process.env.NEXT_PUBLIC_SITE_URL;
+    process.env.NEXT_PUBLIC_SITE_URL = "https://ddhruvvv.tech";
+    const req = (origin: string) => new Request("https://lagaam.onrender.com/Lagaam/api/reports", { method: "POST", headers: { origin, host: "lagaam.onrender.com" } });
+    expect(sameOrigin(req("https://ddhruvvv.tech"))).toBe(true);
+    expect(sameOrigin(req("https://lagaam.onrender.com"))).toBe(true);
+    expect(sameOrigin(req("https://evil.example"))).toBe(false);
+    process.env.NEXT_PUBLIC_SITE_URL = prev;
+  });
+});

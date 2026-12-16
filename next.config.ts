@@ -14,12 +14,26 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
 ];
 
+function trustedHosts(): string[] {
+  const hosts = (process.env.TRUSTED_ORIGINS ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    try {
+      hosts.push(new URL(process.env.NEXT_PUBLIC_SITE_URL).host);
+    } catch {}
+  }
+  return [...new Set(hosts)];
+}
+
 const nextConfig: NextConfig = {
   basePath: basePath || undefined,
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
   poweredByHeader: false,
   experimental: {
-    serverActions: { bodySizeLimit: "2mb" },
+    serverActions: {
+      bodySizeLimit: "2mb",
+      // Allow admin forms when the app is served through the portfolio domain rewrite.
+      allowedOrigins: trustedHosts(),
+    },
   },
   turbopack: {
     rules: {

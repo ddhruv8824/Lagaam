@@ -15,12 +15,22 @@ export async function submitterHash(ip: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
 }
 
+/** Extra hosts allowed to post to the API — the public site (e.g. a portfolio domain that rewrites to this app). */
+export function trustedHosts(): Set<string> {
+  const hosts = new Set((process.env.TRUSTED_ORIGINS ?? "").split(",").map((h) => h.trim()).filter(Boolean));
+  try {
+    if (process.env.NEXT_PUBLIC_SITE_URL) hosts.add(new URL(process.env.NEXT_PUBLIC_SITE_URL).host);
+  } catch {}
+  return hosts;
+}
+
 /** Reject cross-site form posts to state-changing JSON endpoints. */
 export function sameOrigin(req: Request): boolean {
   const origin = req.headers.get("origin");
   if (!origin) return true; // non-browser clients; still rate-limited + validated
   try {
-    return new URL(origin).host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host"));
+    const host = new URL(origin).host;
+    return host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host")) || trustedHosts().has(host);
   } catch {
     return false;
   }
