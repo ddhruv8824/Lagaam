@@ -1,9 +1,12 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import Link from "next/link";
 import { ArrowRight, Camera, Eye, Lightbulb, ShieldAlert, Smartphone } from "lucide-react";
 import { getBackend } from "@/lib/data";
 import { getDictionary } from "@/lib/i18n/server";
 import { getHomeData } from "@/lib/services/home";
-import { BusArt } from "@/components/art/bus-art";
+import { HeroBus } from "@/components/home/hero-bus";
+import { FolkMusicButton } from "@/components/home/folk-music";
 import { DesertDusk } from "@/components/art/scenes";
 import { PlateSearch } from "@/components/home/plate-search";
 import { ChunkyLink } from "@/components/home/chunky";
@@ -15,6 +18,8 @@ export default async function HomePage() {
   const { t, locale } = await getDictionary();
   const { db } = await getBackend();
   const data = await getHomeData(db);
+  // Optional licensed recording dropped into public/audio (see public/audio/README.md).
+  const hasSong = existsSync(path.join(process.cwd(), "public", "audio", "rail-gadi-chale.mp3"));
 
   const steps = [
     { icon: Eye, title: t.home.step1, body: t.home.step1d },
@@ -43,12 +48,11 @@ export default async function HomePage() {
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
               <InstallButton />
+              <FolkMusicButton hasSong={hasSong} />
               <HornButton />
             </div>
           </div>
-          <div className="relative mx-auto w-56 sm:w-72 lg:w-full lg:max-w-sm">
-            <BusArt registration="RJ00LGM0001" busType="private" led="LAGAAM · लगाम" lightsOn className="w-full drop-shadow-[0_18px_20px_rgba(0,0,0,0.55)]" title="Illustrated Rajasthan bus (demo plate)" />
-          </div>
+          <HeroBus />
         </div>
         <div className="relative mx-auto max-w-6xl px-4 pb-10">
           <PlateSearch dark />

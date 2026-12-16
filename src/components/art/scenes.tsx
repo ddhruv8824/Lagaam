@@ -10,10 +10,6 @@ export function DesertDusk({ className }: { className?: string }) {
           <stop offset="0.75" stopColor="#EA580C" />
           <stop offset="1" stopColor="#FBBF24" />
         </linearGradient>
-        <linearGradient id="dusk-road" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#292524" />
-          <stop offset="1" stopColor="#0C0A09" />
-        </linearGradient>
       </defs>
       <rect width="1200" height="640" fill="url(#dusk-sky)" />
       {/* stars */}
@@ -53,15 +49,6 @@ export function DesertDusk({ className }: { className?: string }) {
       </g>
       {/* near dunes */}
       <path d="M0 520 Q200 470 420 505 T820 500 T1200 490 V640 H0 Z" fill="#92400E" />
-      {/* road */}
-      <path d="M520 640 L585 500 L615 500 L680 640 Z" fill="url(#dusk-road)" transform="translate(0 0) scale(1 1)" />
-      <path d="M200 640 L560 500 L640 500 L1000 640 Z" fill="url(#dusk-road)" />
-      {[0, 1, 2, 3, 4].map((i) => {
-        const y = 510 + i * 26 + i * i * 3;
-        const h = 8 + i * 4;
-        const w = 3 + i * 2;
-        return <rect key={i} x={600 - w / 2} y={y} width={w} height={h} fill="#FACC15" />;
-      })}
       {/* milestone */}
       <g transform="translate(300 560)">
         <path d="M0 50 V14 Q0 0 14 0 h12 Q40 0 40 14 V50 Z" fill="#F5F5F4" stroke="#141414" strokeWidth="3" />
